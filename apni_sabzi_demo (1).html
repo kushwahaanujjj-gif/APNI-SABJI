@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>अपनी सब्जी</title>
+<style>
+:root{--green:#16834b;--dark:#145c38;--bg:#f4f8f3;--line:#e2e9e1}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:#183326}
+header{background:linear-gradient(130deg,#116b3b,#27a45f);color:white;padding:22px 17px 18px;border-radius:0 0 24px 24px}
+header h1{margin:0;font-size:27px}header p{margin:5px 0 0;opacity:.92;font-size:14px}
+nav{display:flex;gap:8px;padding:12px;overflow:auto;position:sticky;top:0;background:var(--bg);z-index:2}
+nav button,.action{border:0;border-radius:12px;padding:11px 14px;background:#e2eee5;color:#185a38;font-weight:700;white-space:nowrap}
+nav button.active,.action.primary{background:var(--green);color:white}
+main{padding:4px 13px 28px;max-width:850px;margin:auto}
+h2{font-size:20px;margin:12px 2px}
+.note{background:#fff6dc;border:1px solid #f1dfaa;padding:11px 13px;border-radius:12px;font-size:13px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:13px;box-shadow:0 2px 8px #173b1710}
+.emoji{font-size:37px;background:#f0f7ef;border-radius:12px;text-align:center;padding:10px}
+.name{font-weight:750;margin:8px 0 2px}.muted{color:#68776e;font-size:13px}
+.price{font-weight:800;color:var(--dark);margin:7px 0}
+.add{width:100%;border:0;background:#e5f4e9;color:#12683b;border-radius:10px;padding:10px;font-weight:800}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.qty{display:flex;align-items:center;gap:9px}.qty button{border:0;border-radius:9px;width:29px;height:29px;background:#e5f4e9;color:#145c38;font-size:18px}
+.item{padding:11px 0;border-bottom:1px solid var(--line)}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d6e0d6;border-radius:10px;font:inherit;margin:5px 0 10px;background:white}
+label{font-size:14px;font-weight:650}
+.action{width:100%;margin-top:8px}
+.empty{text-align:center;padding:25px;color:#68776e}
+.hidden{display:none!important}
+.stat{background:#eef7ef;border-radius:13px;padding:13px;flex:1}
+.stat strong{display:block;font-size:23px;color:var(--dark)}
+.order{border:1px solid var(--line);border-radius:13px;padding:12px;margin:9px 0;background:#fff}
+footer{text-align:center;color:#77857a;font-size:12px;padding:20px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><h1>🥬 अपनी सब्जी</h1><p>ताज़ी सब्ज़ियाँ, सीधे आपके घर तक</p></header>
+<nav>
+<button class="active" data-tab="shop">सब्ज़ियाँ</button>
+<button data-tab="cart">मेरी टोकरी <span id="cartCount">0</span></button>
+<button data-tab="center">केंद्र पैनल</button>
+<button data-tab="owner">मालिक पैनल</button>
+</nav>
+<main>
+<section id="shop">
+<div class="note">📍 सेवा क्षेत्र: पन्ना शहर (शुरुआती डेमो) · केंद्र: अपनी सब्जी – पन्ना</div>
+<h2>आज की ताज़ी सब्ज़ियाँ</h2>
+<div class="grid" id="products"></div>
+</section>
+<section id="cart" class="hidden">
+<h2>🛒 मेरी टोकरी</h2><div class="panel" id="cartItems"></div>
+<div class="panel" style="margin-top:12px">
+<label for="customer">आपका नाम</label><input id="customer" placeholder="अपना नाम लिखें">
+<label for="phone">मोबाइल नंबर</label><input id="phone" inputmode="numeric" maxlength="10" placeholder="10 अंकों का नंबर">
+<label for="address">पूरा पता</label><textarea id="address" rows="2" placeholder="मोहल्ला, गली और घर का पता"></textarea>
+<div class="row"><strong>कुल राशि</strong><strong id="total">₹0</strong></div>
+<button class="action primary" id="placeOrder">ऑर्डर बनाएँ</button>
+<p class="muted">यह अभी केवल डेमो है। असली ऑर्डर सर्वर से जोड़ने के बाद ही केंद्र तक पहुँचेंगे।</p>
+</div>
+</section>
+<section id="center" class="hidden">
+<h2>🏬 केंद्र पैनल – पन्ना</h2>
+<div class="note">यह डेमो केंद्र पैनल है। इस डिवाइस पर बनाए गए ऑर्डर यहाँ दिखेंगे।</div>
+<div id="centerOrders"></div>
+</section>
+<section id="owner" class="hidden">
+<h2>👨‍💼 मालिक का पैनल</h2>
+<div class="row">
+<div class="stat"><strong id="orderStat">0</strong><span class="muted">कुल डेमो ऑर्डर</span></div>
+<div class="stat"><strong id="salesStat">₹0</strong><span class="muted">डेमो बिक्री</span></div>
+</div>
+<div class="panel" style="margin-top:12px"><b>कंपनी केंद्र</b><p>पन्ना केंद्र – सक्रिय (डेमो)</p><p class="muted">आगे चलकर यहाँ नए केंद्र, कर्मचारी, स्टॉक और बिक्री का प्रबंधन जोड़ेंगे।</p></div>
+</section>
+</main>
+<footer>अपनी सब्जी · पहला डेमो संस्करण</footer>
+<script>
+const vegetables=[
+{id:1,name:"टमाटर",emoji:"🍅",price:30,unit:"किलो"},
+{id:2,name:"आलू",emoji:"🥔",price:25,unit:"किलो"},
+{id:3,name:"प्याज़",emoji:"🧅",price:35,unit:"किलो"},
+{id:4,name:"फूलगोभी",emoji:"🥦",price:30,unit:"किलो"},
+{id:5,name:"भिंडी",emoji:"🥒",price:40,unit:"किलो"},
+{id:6,name:"बैंगन",emoji:"🍆",price:35,unit:"किलो"},
+{id:7,name:"गाजर",emoji:"🥕",price:40,unit:"किलो"},
+{id:8,name:"हरी मिर्च",emoji:"🌶️",price:50,unit:"किलो"}
+];
+let cart={},orders=JSON.parse(localStorage.getItem("apniSabziOrders")||"[]");
+const money=n=>"₹"+n;
+function renderProducts(){document.getElementById("products").innerHTML=vegetables.map(v=>`<div class="card"><div class="emoji">${v.emoji}</div><div class="name">${v.name}</div><div class="muted">प्रति ${v.unit}</div><div class="price">${money(v.price)}</div><button class="add" onclick="add(${v.id})">+ टोकरी में डालें</button></div>`).join("")}
+function add(id){cart[id]=(cart[id]||0)+1;renderCart()}
+function change(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart()}
+function cartTotal(){return vegetables.reduce((s,v)=>s+v.price*(cart[v.id]||0),0)}
+function renderCart(){
+let entries=vegetables.filter(v=>cart[v.id]);
+document.getElementById("cartCount").textContent=entries.reduce((s,v)=>s+cart[v.id],0);
+document.getElementById("total").textContent=money(cartTotal());
+document.getElementById("cartItems").innerHTML=entries.length?entries.map(v=>`<div class="item row"><div><b>${v.emoji} ${v.name}</b><div class="muted">${money(v.price)} × ${cart[v.id]} ${v.unit}</div></div><div class="qty"><button onclick="change(${v.id},-1)">−</button><b>${cart[v.id]}</b><button onclick="change(${v.id},1)">+</button></div></div>`).join(""):`<div class="empty">आपकी टोकरी अभी खाली है।<br>सब्ज़ियाँ चुनकर जोड़ें।</div>`;
+}
+function saveOrders(){localStorage.setItem("apniSabziOrders",JSON.stringify(orders))}
+function renderOrders(){
+document.getElementById("centerOrders").innerHTML=orders.length?orders.slice().reverse().map(o=>`<div class="order"><div class="row"><b>ऑर्डर #${o.id}</b><b>${money(o.total)}</b></div><p>${o.customer} · ${o.phone}</p><p class="muted">${o.address}</p><p>${o.items.map(i=>i.name+" × "+i.qty).join(", ")}</p><label>स्थिति</label><select onchange="setStatus(${o.id},this.value)"><option ${o.status==="नया"?"selected":""}>नया</option><option ${o.status==="तैयार हो रहा है"?"selected":""}>तैयार हो रहा है</option><option ${o.status==="डिलीवरी के लिए निकला"?"selected":""}>डिलीवरी के लिए निकला</option><option ${o.status==="पूरा हुआ"?"selected":""}>पूरा हुआ</option></select><span class="muted">स्थिति: ${o.status}</span></div>`).join(""):`<div class="empty">अभी कोई डेमो ऑर्डर नहीं है।</div>`;
+document.getElementById("orderStat").textContent=orders.length;
+document.getElementById("salesStat").textContent=money(orders.reduce((s,o)=>s+o.total,0));
+}
+function setStatus(id,status){let o=orders.find(x=>x.id===id);if(o){o.status=status;saveOrders();renderOrders()}}
+document.getElementById("placeOrder").onclick=()=>{
+let customer=document.getElementById("customer").value.trim(),phone=document.getElementById("phone").value.trim(),address=document.getElementById("address").value.trim();
+if(!Object.keys(cart).length)return alert("पहले टोकरी में सब्ज़ियाँ जोड़ें।");
+if(!customer||!/^\d{10}$/.test(phone)||!address)return alert("कृपया नाम, सही 10 अंकों का मोबाइल नंबर और पता भरें।");
+let items=vegetables.filter(v=>cart[v.id]).map(v=>({name:v.name,qty:cart[v.id],price:v.price}));
+orders.push({id:Date.now(),customer,phone,address,items,total:cartTotal(),status:"नया"});
+saveOrders();cart={};renderCart();renderOrders();alert("डेमो ऑर्डर बन गया! यह अभी केवल इसी डिवाइस में सेव है।");
+document.querySelector('[data-tab="center"]').click();
+};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));
+["shop","cart","center","owner"].forEach(id=>document.getElementById(id).classList.toggle("hidden",id!==b.dataset.tab));
+if(b.dataset.tab==="center"||b.dataset.tab==="owner")renderOrders();
+});
+renderProducts();renderCart();renderOrders();
+</script>
+</body>
+</html>
